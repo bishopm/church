@@ -620,12 +620,13 @@ class ReportsController extends Controller
                 $weeks[]=date('Y-m-d',strtotime($firstday . ' + ' . $i * 7 . ' days'));
             }
         }
-
+        /*
         // Deal with midweek services and check if potential services have preachers before adding to this roster
         $mws=array();
         $roster = Roster::find($roster);
         $servicetime=str_replace("h",":",$roster->sundayservice);
         $service=DB::connection('methodist')->table('services')->where('society_id',setting('services.society_id'))->where('servicetime',$servicetime)->first();
+        dd($service,$firstday);
         $midweeks=Midweek::where('servicedate','>=',$firstday)->where('servicedate','<',date('Y-m-d',strtotime($firstday . ' + 1 month')))->get();
         $mws=array();
         if (count($midweeks)){
@@ -640,9 +641,10 @@ class ReportsController extends Controller
             }
         }
         asort($weeks);
+        */
         $dum=[
             'columns' => array_values($weeks),
-            'midweeks' => $mws
+            'midweeks' => array()
         ];
         return $dum;
     }

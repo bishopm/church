@@ -125,18 +125,25 @@ class ManageRoster extends Page implements HasForms
         foreach ($rosteritems as $ri){
             foreach ($ri->individuals as $indiv){
                 if ($indiv->cellphone){
-                    $msg = $indiv->firstname . ", " . $record->message . " (" . $ri->rostergroup->group->groupname . ")";
-                    if ($ri->rostergroup->extrainfo=="reading"){
+                    if (!isset($this->data['inds'][$indiv->cellphone])) {
+                        $this->data['inds'][$indiv->cellphone]=$ri->rostergroup->group->groupname;
+                    } elseif (!str_contains($this->data['inds'][$indiv->cellphone],$ri->rostergroup->group->groupname)) {
+                        $this->data['inds'][$indiv->cellphone].=", " . $ri->rostergroup->group->groupname;
+                    }
+                    $msg = $indiv->firstname . ", " . $record->message . " (" . $this->data['inds'][$indiv->cellphone] . ")";
+                    if (str_contains($msg, "Readers")){
                         $reading = Service::where('servicedate',$rosterdate)->where('servicetime',$record->sundayservice)->first();
                         if (isset($reading->reading)){
-                            $msg = $msg . " Reading: " . $reading->reading;
+                            $msg = str_replace("Readers", "Readers: " . $reading->reading, $msg);
                         }
                     }
                     $this->data['ridata'][$ri->rostergroup->group->groupname][$indiv->cellphone]=$msg;
                     $this->data['allmessages'][$indiv->cellphone]=$msg;
-                    $messages = $messages . $indiv->cellphone . ": " . $msg . "<br>";
                 }
             }
+        }
+        foreach ($this->data['allmessages'] as $ph=>$mg){
+            $messages.=$mg ."<br>";
         }
         $schema[] = Placeholder::make('Bulksms Credits')->label('')->content(function (){
             $this->smss = new BulksmsService(setting('services.bulksms_clientid'), setting('services.bulksms_api_secret'));

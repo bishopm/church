@@ -729,6 +729,31 @@ class ReportsController extends Controller
                 }
             }
         }
+        foreach ($data['rows'] as $groupname => $row) {
+
+            $hasValue = false;
+
+            foreach ($row as $key => $values) {
+
+                // Ignore the ID field
+                if ($key === 'id') {
+                    continue;
+                }
+
+                // Check ALL values in each date array
+                foreach ($values as $value) {
+                    if ($value !== '-' && $value !== '') {
+                        $hasValue = true;
+                        break 2;
+                    }
+                }
+            }
+
+            // Remove row only if ALL dates are empty
+            if (!$hasValue) {
+                unset($data['rows'][$groupname]);
+            }
+        }
         return $data;
     }
 

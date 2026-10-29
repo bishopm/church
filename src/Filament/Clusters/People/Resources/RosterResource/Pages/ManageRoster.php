@@ -142,6 +142,9 @@ class ManageRoster extends Page implements HasForms
                 }
             }
         }
+        if (!isset($this->data['allmessages'])){
+            $this->data['allmessages']=array();
+        }
         foreach ($this->data['allmessages'] as $ph=>$mg){
             $messages.=$mg ."<br>";
         }

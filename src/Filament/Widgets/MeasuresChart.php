@@ -56,6 +56,11 @@ class MeasuresChart extends ChartWidget
                 ],
                 'labels' => $data['labels'],
             ];
+        } else {
+            return [
+                'datasets' => [],
+                'labels' => [],
+            ];
         }
     }
 

@@ -99,6 +99,50 @@ class HomeController extends Controller
         return view('church::app.home',$data);
     }
 
+    public function birthdayweek($date)
+    {
+        $startDate = Carbon::parse($date)->startOfDay();
+        $endDate = $startDate->copy()->addDays(6);
+        $msg = '<b>Birthdays for next week (starting ' . $startDate->format('d M Y') . ')</b><br>';
+        $days = [];
+        for ($day = $startDate->copy(); $day->lte($endDate); $day->addDay()) {
+            $days[] = $day->format('m-d');
+        }
+        $birthdays = Individual::join('households', 'households.id', '=', 'individuals.household_id')
+            ->whereIn(DB::raw("DATE_FORMAT(individuals.birthdate, '%m-%d')"), $days)
+            ->whereNull('individuals.deleted_at')
+            ->select(
+                'individuals.firstname',
+                'individuals.surname',
+                'individuals.cellphone',
+                'households.homephone',
+                'households.householdcell',
+                DB::raw("DATE_FORMAT(individuals.birthdate, '%m-%d') as bd")
+            )
+            ->get()
+            ->sortBy(function ($bday) use ($days) {
+                return array_search($bday->bd, $days);
+            });
+
+        $oldDate = '';
+
+        foreach ($birthdays as $bday) {
+            $birthdayDate = Carbon::createFromFormat('m-d',$bday->bd)->year($startDate->year);
+            if ($birthdayDate->lt($startDate)) {
+                $birthdayDate->addYear();
+            }
+            $formattedDate = $birthdayDate->format('D d M');
+            if ($oldDate !== $formattedDate) {
+                $msg .= '<br><b>' . $formattedDate . '</b> '
+                    . $bday->firstname . ' ' . $bday->surname;
+                $oldDate = $formattedDate;
+            } else {
+                $msg .= ', ' . $bday->firstname . ' ' . $bday->surname;
+            }
+        }
+        return view('church::widgets.birthdayweek', compact('msg'));
+    }
+
     public function blogpost($yr,$mth,$slug){
         $data['post']=Post::where(DB::raw('substr(published_at, 1, 4)'), '=',$yr)->where(DB::raw('substr(published_at, 6, 2)'), $mth)->where('slug',$slug)->first();
         $relatedBlogs=Post::withTags($data['post']->tags)->where('id','<>',$data['post']->id)->where('published',1)->orderBy('published_at','DESC')->get();

@@ -53,10 +53,10 @@ class AdminPanelProvider extends PanelProvider
                     ])
             ])
             ->widgets([
-                Pastoral::class,
-                MeasuresChart::class,
-                Diary::class,
-                TasksToDo::class
+                //Pastoral::class,
+                //MeasuresChart::class,
+                //Diary::class,
+                //TasksToDo::class
             ])
             ->sidebarCollapsibleOnDesktop()
             ->middleware([

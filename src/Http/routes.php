@@ -4,11 +4,12 @@ use Bishopm\Church\Http\Middleware\CheckLogin;
 use Bishopm\Church\Http\Middleware\GivingRoute;
 use Bishopm\Church\Http\Middleware\ReportsRoute;
 use Illuminate\Support\Facades\Route;
+use Livewire\Livewire;
 use Spatie\Honeypot\ProtectAgainstSpam;
 
-//Livewire::setUpdateRoute(function ($handle) {
-//    return Route::post('/custom/livewire/update', $handle)->middleware(['web']);
-//});
+Livewire::setUpdateRoute(function ($handle) {
+    return Route::post('/custom/livewire/update', $handle)->middleware(['web']);
+});
 // App routes
 Route::domain(env('PWA_DOMAIN'))->group(function() {
     Route::middleware(['web',CheckLogin::class])->controller('\Bishopm\Church\Http\Controllers\HomeController')->group(function () {

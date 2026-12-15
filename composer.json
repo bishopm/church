@@ -13,8 +13,8 @@
     "keywords": ["Laravel", "Church"],
     "require": {
         "illuminate/support": "~12",
-	"livewire/livewire": "3.8.10",
-	"filament/filament": "3.3.57",
+	"livewire/livewire": "^3.8",
+	"filament/filament": "^3.3",
         "guava/calendar": "~1",
         "outerweb/filament-settings": "~1",
         "joaopaulolndev/filament-pdf-viewer": "~1",

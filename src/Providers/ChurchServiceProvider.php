@@ -37,10 +37,6 @@ class ChurchServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $router = $this->app['router'];
-        app(\Illuminate\Contracts\Debug\ExceptionHandler::class)
-            ->reportable(function (\Throwable $e) {
-                \Log::error('Traced: '.$e::class.' '.$e->getMessage(), ['trace' => $e->getTraceAsString()]);
-            });
         $router->aliasMiddleware('adminonly', AdminRoute::class);
         Schema::defaultStringLength(191);
         $this->loadViewsFrom(__DIR__.'/../Resources/views', 'church');
